@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prognosticos do Afonsão👉🏽😛</title>
+    <!--
+        AVISO DE ARQUITETURA (CSS PURO):
+        Esta aplicação usa CSS puro (inline no <style>) em vez de bibliotecas externas 
+        como TailwindCSS para garantir 100% de fiabilidade no carregamento, 
+        evitando "flashes" de conteúdo sem estilo (FOUC) ou falhas de rede.
+        Toda a lógica de abas (tabs) e modais (popups) usa JavaScript nativo (vanilla JS).
+    -->
+    <style>
+        :root {
+            --color-bg: #111827;       /* Azul-ardósia muito escuro */
+            --color-bg-light: #1F2937; /* Azul-ardósia escuro */
+            --color-bg-lighter: #374151;/* Azul-ardósia médio */
+            --color-border: #4B5563;   /* Cinza */
+            --color-text-main: #F9FAFB;  /* Branco-gelo */
+            --color-text-subtle: #9CA3AF; /* Cinza claro */
+            --color-primary: #34D399;  /* Verde-esmeralda (para destaques) */
+            --color-secondary: #60A5FA; /* Azul claro (para botões) */
+            --color-danger: #F87171;   /* Vermelho (para erros) */
+            --color-warning: #FBBF24;  /* Amarelo (para avisos) */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text-main);
+            margin: 0;
+            padding: 1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* --- Cabeçalho --- */
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        header h1 {
+            font-size: 2.25rem;
+            color: var(--color-primary);
+            margin: 0;
+        }
+        header p {
+            font-size: 1.1rem;
+            color: var(--color-text-subtle);
+            margin-top: 0.25rem;
+        }
+
+        /* --- Sistema de Abas (Tabs) --- */
+        .tab-controls {
+            display: flex;
+            border-bottom: 2px solid var(--color-bg-lighter);
+            margin-bottom: 1rem; /* Reduzido */
+        }
+        .tab-btn {
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background-color: transparent;
+            color: var(--color-text-subtle);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px; /* Alinha com a borda de baixo */
+        }
+        .tab-btn:hover {
+            color: var(--color-text-main);
+        }
+        .tab-btn.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+        .tab-content {
+            padding-top: 1rem;
+        }
+
+        /* Classe utilitária para esconder/mostrar */
+        .hidden {
+            display: none;
+        }
+        
+        /* --- NOVO: Filtro de Ligas --- */
+        .filter-controls {
+            margin-bottom: 1.5rem;
+        }
+        .btn-filter-toggle {
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background-color: var(--color-bg-lighter);
+            color: var(--color-text-main);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-filter-toggle svg {
+            width: 16px;
+            height: 16px;
+        }
+        #league-filter-container {
+            background-color: var(--color-bg-light);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        .filter-column h4 {
+            font-size: 1.1rem;
+            color: var(--color-primary);
+            margin-top: 0;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 0.5rem;
+        }
+        .filter-column label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .filter-column input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--color-primary);
+        }
+        .filter-actions {
+            grid-column: 1 / -1; /* Ocupa a largura toda */
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+        .btn-save-filters {
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            background-color: var(--color-primary);
+            color: var(--color-bg);
+            border: none;
+            border-radius: 6px;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+
+        /* --- Cartões de Jogo (Aba Automática) --- */
+        #auto-fixtures-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+        .league-group {
+            background-color: var(--color-bg-light);
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            overflow: hidden; /* Para o radius funcionar no h2 */
+        }
+        .league-group h2 {
+            font-size: 1.25rem;
+            margin: 0;
+            padding: 0.75rem 1.25rem;
+            background-color: var(--color-bg-lighter);
+        }
+        .league-group .game-card-list {
+            padding: 1.25rem;
+            display: grid;
+            gap: 1rem;
+        }
+        .game-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--color-bg);
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--color-border);
+        }
+        .game-card .teams {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .game-card .time {
+            color: var(--color-text-subtle);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+        .btn-analyze {
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background-color: var(--color-secondary);
+            color: var(--color-bg);
+            border: none;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .btn-analyze:hover {
+            background-color: #93C5FD; /* Azul mais claro */
+        }
+        .btn-analyze:disabled {
+            background-color: var(--color-bg-lighter);
+            color: var(--color-text-subtle);
+            cursor: not-allowed;
+        }
+        .loading-text, .error-text, .warning-text {
+            text-align: center;
+            font-size: 1.1rem;
+            padding: 2rem;
+            color: var(--color-text-subtle);
+        }
+        .error-text {
+            color: var(--color-danger);
+            background-color: rgba(248, 113, 113, 0.1);
+            border: 1px solid var(--color-danger);
+            border-radius: 8px;
+        }
+        .error-text p { margin: 0.5rem 0; }
+        
+        .warning-text {
+            color: var(--color-warning);
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+            background-color: rgba(251, 191, 36, 0.1);
+            border: 1px solid var(--color-warning);
+            border-radius: 8px;
+            margin: 0 1.25rem 1.25rem 1.25rem;
+        }
+
+        /* --- Pesquisa Manual (Aba Manual) --- */
+        .manual-search {
+            display: grid;
+            gap: 1rem;
+            background-color: var(--color-bg-light);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+        }
+        .manual-search .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .manual-search label {
+            font-weight: 600;
+            color: var(--color-text-subtle);
+        }
+        .manual-search input[type="text"] {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 0.75rem;
+            background-color: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            color: var(--color-text-main);
+        }
+        .manual-search .btn-submit-manual {
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            background-color: var(--color-primary);
+            color: var(--color-bg);
+            border: none;
+            border-radius: 6px;
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .manual-search .btn-submit-manual:hover {
+            background-color: #6EE7B7; /* Verde mais claro */
+        }
+        .manual-search .btn-submit-manual:disabled {
+            background-color: var(--color-bg-lighter);
+            color: var(--color-text-subtle);
+            cursor: not-allowed;
+        }
+
+        /* --- Modal (Popup) de Análise --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        .modal-content {
+            background-color: var(--color-bg-light);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 700px; /* Mais largo para a nova grelha */
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: none;
+            border: none;
+            color: var(--color-text-subtle);
+            cursor: pointer;
+            padding: 0.5rem;
+            z-index: 10; /* Garante que está acima do conteúdo */
+        }
+        .modal-close-btn:hover {
+            color: var(--color-text-main);
+        }
+        .modal-close-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+        .modal-content h3 {
+            font-size: 1.5rem;
+            color: var(--color-text-main);
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+        }
+        .modal-content .modal-subtitle {
+            font-size: 1rem;
+            color: var(--color-text-subtle);
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Loading/Error do Modal */
+        #modal-loading {
+            text-align: center;
+        }
+        #modal-loading .spinner {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 4px solid var(--color-bg-lighter);
+            border-top-color: var(--color-primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Grelha de Análise no Modal */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2 colunas */
+            gap: 1.5rem;
+        }
+        .analysis-card {
+            background-color: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+        /* Cartão de Conclusão - Ocupa 2 colunas */
+        .analysis-card.full-width {
+            grid-column: 1 / -1; /* Ocupa a largura toda */
+        }
+        /* Destaque para o "Mais Provável" */
+        .analysis-card.best-bet {
+            border-color: var(--color-primary);
+            background-color: #112B24; /* Fundo verde escuro */
+        }
+        .analysis-card.best-bet h4 {
+            color: var(--color-primary);
+        }
+
+        .analysis-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        .analysis-card-header .icon {
+            color: var(--color-secondary);
+            width: 24px;
+            height: 24px;
+        }
+        .analysis-card.best-bet .icon {
+            color: var(--color-primary);
+        }
+
+        .analysis-card-header h4 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--color-text-main);
+        }
+        .analysis-card .prognostico {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 0.5rem;
+        }
+        .analysis-card .justificacao {
+            font-size: 0.95rem;
+            color: var(--color-text-subtle);
+            line-height: 1.5;
+        }
+        
+        /* Nível de Confiança */
+        .confianca-level {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            margin-left: 1rem;
+            color: var(--color-bg);
+            vertical-align: middle;
+        }
+        .confianca-alta { background-color: var(--color-primary); }
+        .confianca-media { background-color: var(--color-warning); }
+        .confianca-baixa { background-color: var(--color-danger); }
+        
+        /* NOVO: Gráficos de Forma e H2H */
+        .form-graphic {
+            margin-top: 1rem;
+        }
+        .form-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .form-row span {
+            font-size: 0.9rem;
+            font-weight: 600;
+            width: 70px; /* Alinha "Casa:" e "Visit.:" */
+            color: var(--color-text-subtle);
+        }
+        .form-block {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            font-weight: 700;
+            color: var(--color-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+        .form-v { background-color: var(--color-primary); }
+        .form-e { background-color: var(--color-warning); }
+        .form-d { background-color: var(--color-danger); }
+        
+        .h2h-graphic {
+            margin-top: 1rem;
+        }
+        .h2h-bar {
+            width: 100%;
+            height: 20px;
+            background-color: var(--color-bg-lighter);
+            border-radius: 4px;
+            display: flex;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        .h2h-segment {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+        .h2h-team1 { background-color: var(--color-secondary); }
+        .h2h-draw { background-color: var(--color-warning); }
+        .h2h-team2 { background-color: var(--color-danger); }
+        
+        .h2h-legend {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--color-text-subtle);
+        }
+        .h2h-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .h2h-legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+
+        /* --- Rodapé --- */
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--color-border);
+        }
+        footer p {
+            font-size: 0.9rem;
+            color: var(--color-text-subtle);
+        }
+        footer a {
+            color: var(--color-secondary);
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <header>
+            <h1>Prognosticos do Afonsão👉🏽😛</h1>
+            <p>Análises de jogos diárias com IA</p>
+        </header>
+
+        <main>
+            <!-- Controlos das Abas -->
+            <div class="tab-controls">
+                <button id="tab-btn-auto" class="tab-btn">Jogos do Dia</button>
+                <button id="tab-btn-manual" class="tab-btn">Pesquisa Manual</button>
+            </div>
+
+            <!-- Conteúdo da Aba 1: Jogos do Dia (Automático) -->
+            <div id="tab-content-auto" class="tab-content">
+                
+                <!-- NOVO: Botão e Container de Filtros -->
+                <div class="filter-controls">
+                    <button id="btn-filter-toggle" class="btn-filter-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                        <span>Filtrar Ligas</span>
+                    </button>
+                    <div id="league-filter-container" class="hidden">
+                        <!-- Checkboxes serão injetadas aqui -->
+                        <div id="filter-col-1" class="filter-column">
+                            <h4>Principais</h4>
+                        </div>
+                        <div id="filter-col-2" class="filter-column">
+                            <h4>Secundárias</h4>
+                        </div>
+                        <div id="filter-col-3" class="filter-column">
+                            <h4>UEFA & Américas</h4>
+                        </div>
+                        <div class="filter-actions">
+                            <button id="btn-save-filters" class="btn-save-filters">Guardar e Recarregar</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="auto-fixtures-loader" class="loading-text">
+                    <p>A carregar os jogos de hoje...</p>
+                    <p id="auto-fixtures-status" style="font-size: 0.9rem; color: var(--color-text-subtle);">(Aguarde...)</p>
+                </div>
+                <div id="auto-fixtures-list">
+                    <!-- Os grupos de ligas serão injetados aqui pelo JavaScript -->
+                </div>
+                <div id="auto-fixtures-error" class="error-text hidden">
+                    <!-- Mensagens de erro de carregamento aparecerão aqui -->
+                </div>
+            </div>
+
+            <!-- Conteúdo da Aba 2: Pesquisa Manual -->
+            <div id="tab-content-manual" class="tab-content">
+                <div class="manual-search">
+                    <div class="input-group">
+                        <label for="manual-team1">Equipa da Casa</label>
+                        <input type="text" id="manual-team1" placeholder="Ex: Benfica">
+                    </div>
+                    <div class="input-group">
+                        <label for="manual-team2">Equipa Visitante</label>
+                        <input type="text" id="manual-team2" placeholder="Ex: FC Porto">
+                    </div>
+                    <button id="btn-submit-manual" class="btn-submit-manual">
+                        <span>Analisar Jogo</span>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <footer>
+            <p>Aviso: Os prognósticos são gerados por IA com base em Pesquisas Google em tempo real. A análise é generativa e pode variar se for pedida múltiplas vezes, consoante as notícias e estatísticas mais recentes encontradas.</p>
+        </footer>
+
+    </div>
+
+    <!-- Modal (Popup) para Análise -->
+    <!-- Botões de fechar (X e Fundo) usam style.display = 'none' para forçar o fecho, mesmo se o JS estiver "preso" -->
+    <div id="analysis-modal" class="modal-overlay hidden" onclick="this.style.display = 'none'">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            
+            <button id="modal-close-btn" class="modal-close-btn" onclick="this.closest('.modal-overlay').style.display = 'none'">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+
+            <!-- Cabeçalho do Modal -->
+            <h3 id="modal-title">Análise de Jogo</h3>
+            <p id="modal-subtitle" class="modal-subtitle">A analisar...</p>
+
+            <!-- Estado de Carregamento (Loading) -->
+            <div id="modal-loading">
+                <div class="spinner"></div>
+                <p>A gerar análise... (Pode demorar 10-20 segundos)</p>
+            </div>
+
+            <!-- Estado de Erro -->
+            <div id="modal-error" class="error-text hidden">
+                <!-- Mensagem de erro de análise -->
+            </div>
+
+            <!-- Conteúdo da Análise (Grelha de Cartões) -->
+            <div id="modal-analysis-content" class="analysis-grid hidden">
+                
+                <!-- Cartão 1: Resultado -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                        </span>
+                        <h4>Prognóstico do Resultado</h4>
+                    </div>
+                    <p id="analysis-resultado-prog" class="prognostico">A calcular...</p>
+                    <p id="analysis-resultado-just" class="justificacao">A analisar dados...</p>
+                </div>
+
+                <!-- Cartão 2: Golos -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        </span>
+                        <h4>Golos (Mais/Menos)</h4>
+                    </div>
+                    <p id="analysis-golos-prog" class="prognostico">A calcular...</p>
+                    <p id="analysis-golos-just" class="justificacao">A analisar dados...</p>
+                </div>
+                
+                <!-- Cartão 3: Golos por Parte -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22Z"></path><path d="M2 12H22"></path><path d="M12 2V12"></path></svg>
+                        </span>
+                        <h4>Golos (1ª/2ª Parte)</h4>
+                    </div>
+                    <p id="analysis-golos-parte-prog" class="prognostico">A calcular...</p>
+                    <p id="analysis-golos-parte-just" class="justificacao">A analisar dados...</p>
+                </div>
+
+                <!-- Cartão 4: Remates à Baliza -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5 13.018 12 3.5 21.5"></path><path d="M10.5 2.5 20.018 12 10.5 21.5"></path></svg>
+                        </span>
+                        <h4>Remates à Baliza</h4>
+                    </div>
+                    <p id="analysis-remates-prog" class="prognostico">A calcular...</p>
+                    <p id="analysis-remates-just" class="justificacao">A analisar dados...</p>
+                </div>
+
+                <!-- Cartão 5: Métricas xG -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <!-- Ícone de Alvo (Target) -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                        </span>
+                        <h4>Métricas xG (Geral)</h4>
+                    </div>
+                    <p id="analysis-xg-prog" class="prognostico">A calcular...</p>
+                    <p id="analysis-xg-just" class="justificacao">A analisar dados...</p>
+                </div>
+
+                <!-- Cartão 6: Forma Recente & Posse -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <!-- Ícone de Gráfico (Activity) -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        </span>
+                        <h4>Forma & Posse</h4>
+                    </div>
+                    <!-- NOVO: Gráfico de Forma -->
+                    <div id="analysis-forma-graphic" class="form-graphic"></div>
+                    <p id="analysis-forma-prog" class="prognostico" style="margin-top: 1rem;">A calcular...</p>
+                    <p id="analysis-forma-just" class="justificacao">A analisar dados...</p>
+                </div>
+
+                <!-- Cartão 7: Cantos/Remates (Total) -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m1 1 6 6m-1 1 6-6"></path><path d="M14.5 9.5 22 2l-3 7-3.5 3.5"></path><path d="M11 13v8h8"></path></svg>
+                        </span>
+                        <h4>Cantos & Remates (Total)</h4>
+                    </div>
+                    <p id="analysis-cantos-prog" class="prognostico">A calcular...</p>
+                    <p id="analysis-cantos-just" class="justificacao">A analisar dados...</p>
+                </div>
+
+                <!-- Cartão 8: Lesões & Suspensões -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <!-- Ícone de Escudo-Mais (Saúde) -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                        </span>
+                        <h4>Lesões & Suspensões</h4>
+                    </div>
+                    <p id="analysis-lesoes-prog" class="prognostico">A calcular...</p>
+                    <p id="analysis-lesoes-just" class="justificacao">A analisar dados...</p>
+                </div>
+
+                <!-- Cartão 9: H2H & Contexto -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <!-- Ícone de Pessoas (Equipas) -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </span>
+                        <h4>H2H & Contexto</h4>
+                    </div>
+                    <!-- NOVO: Gráfico H2H -->
+                    <div id="analysis-h2h-graphic" class="h2h-graphic"></div>
+                    <p id="analysis-h2h-prog" class="prognostico" style="margin-top: 1rem;">A calcular...</p>
+                    <p id="analysis-h2h-just" class="justificacao">A analisar dados...</p>
+                </div>
+
+                <!-- Cartão 10: Confronto xG -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <!-- Ícone Gráfico de Barras -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>
+                        </span>
+                        <h4>Confronto xG (Atq vs Def)</h4>
+                    </div>
+                    <p id="analysis-confronto-xg-prog" class="prognostico">A calcular...</p>
+                    <p id="analysis-confronto-xg-just" class="justificacao">A analisar dados...</p>
+                </div>
+
+                <!-- Cartão 11: Árbitro -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <!-- Ícone Apito -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 14.5 4-4L22 7l-2.5-2.5L16 8l-4 4"></path><path d="m9.5 9.5-4 4L2 17l2.5 2.5L8 16l4-4"></path><path d="M5 5 2 8"></path><path d="m12 12 1.5 1.5"></path><path d="m19 19-2-2"></path><circle cx="7" cy="17" r="1"></circle><circle cx="17" cy="7" r="1"></circle></svg>
+                        </span>
+                        <h4>Análise do Árbitro</h4>
+                    </div>
+                    <p id="analysis-arbitro-prog" class="prognostico">A calcular...</p>
+                    <p id="analysis-arbitro-just" class="justificacao">A analisar dados...</p>
+                </div>
+
+                <!-- Cartão 12: Clima -->
+                <div class="analysis-card">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <!-- Ícone Clima (Sol/Nuvem/Chuva) -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><path d="M22 10a3 3 0 0 0-3-3h-2.2a3 3 0 0 0-5.6-1.8"></path></svg>
+                        </span>
+                        <h4>Análise do Clima</h4>
+                    </div>
+                    <p id="analysis-clima-prog" class="prognostico">A calcular...</p>
+                    <p id="analysis-clima-just" class="justificacao">A analisar dados...</p>
+                </div>
+                
+                <!-- Cartão 13: Conclusão Final (Destaque) -->
+                <div class="analysis-card full-width best-bet">
+                    <div class="analysis-card-header">
+                        <span class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                        </span>
+                        <h4>Conclusão (O Mais Provável)</h4>
+                        <!-- Nível de Confiança -->
+                        <span id="analysis-conclusao-confianca" class="confianca-level"></span>
+                    </div>
+                    <p id="analysis-conclusao-prog" class="prognostico">A calcular...</p>
+                    <p id="analysis-conclusao-just" class="justificacao">A analisar dados...</p>
+                </div>
+
+            </div>
+
+            <!-- Fontes da Análise -->
+            <div id="modal-sources" class="hidden" style="margin-top: 1.5rem;">
+                <h5 style="color: var(--color-text-subtle); margin-bottom: 0.5rem;">Fontes de Análise:</h5>
+                <div id="modal-sources-list" style="font-size: 0.85rem; max-height: 100px; overflow-y: auto;">
+                    <!-- Links das fontes -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ======================================================================= -->
+    <!-- SCRIPT (LÓGICA DA APLICAÇÃO) -->
+    <!-- ======================================================================= -->
+    <script>
+        // API da Google Gemini
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=`; // A chave API é injetada pelo ambiente
+        const API_KEY = ""; // Deixar em branco; será tratado pelo ambiente
+
+        // --- Seletores DOM ---
+        // Abas
+        const tabBtnAuto = document.getElementById('tab-btn-auto');
+        const tabBtnManual = document.getElementById('tab-btn-manual');
+        const tabContentAuto = document.getElementById('tab-content-auto');
+        const tabContentManual = document.getElementById('tab-content-manual');
+        
+        // Aba Automática
+        const fixturesLoader = document.getElementById('auto-fixtures-loader');
+        const fixturesLoaderStatus = document.getElementById('auto-fixtures-status');
+        const fixturesList = document.getElementById('auto-fixtures-list');
+        const fixturesError = document.getElementById('auto-fixtures-error');
+
+        // NOVO: Filtros
+        const btnFilterToggle = document.getElementById('btn-filter-toggle');
+        const leagueFilterContainer = document.getElementById('league-filter-container');
+        const btnSaveFilters = document.getElementById('btn-save-filters');
+        const filterCol1 = document.getElementById('filter-col-1');
+        const filterCol2 = document.getElementById('filter-col-2');
+        const filterCol3 = document.getElementById('filter-col-3');
+
+        // Aba Manual
+        const manualTeam1 = document.getElementById('manual-team1');
+        const manualTeam2 = document.getElementById('manual-team2');
+        const btnSubmitManual = document.getElementById('btn-submit-manual');
+
+        // Modal
+        const modal = document.getElementById('analysis-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalSubtitle = document.getElementById('modal-subtitle');
+        const modalLoading = document.getElementById('modal-loading');
+        const modalError = document.getElementById('modal-error');
+        const modalAnalysisContent = document.getElementById('modal-analysis-content');
+        const modalSources = document.getElementById('modal-sources');
+        const modalSourcesList = document.getElementById('modal-sources-list');
+
+        // -- Campos do Modal de Análise --
+        const analysisResultadoProg = document.getElementById('analysis-resultado-prog');
+        const analysisResultadoJust = document.getElementById('analysis-resultado-just');
+        const analysisGolosProg = document.getElementById('analysis-golos-prog');
+        const analysisGolosJust = document.getElementById('analysis-golos-just');
+        const analysisGolosParteProg = document.getElementById('analysis-golos-parte-prog');
+        const analysisGolosParteJust = document.getElementById('analysis-golos-parte-just');
+        const analysisRematesProg = document.getElementById('analysis-remates-prog');
+        const analysisRematesJust = document.getElementById('analysis-remates-just');
+        const analysisCantosProg = document.getElementById('analysis-cantos-prog');
+        const analysisCantosJust = document.getElementById('analysis-cantos-just');
+        const analysisConclusaoProg = document.getElementById('analysis-conclusao-prog');
+        const analysisConclusaoJust = document.getElementById('analysis-conclusao-just');
+        const analysisXgProg = document.getElementById('analysis-xg-prog');
+        const analysisXgJust = document.getElementById('analysis-xg-just');
+        const analysisFormaProg = document.getElementById('analysis-forma-prog');
+        const analysisFormaJust = document.getElementById('analysis-forma-just');
+        const analysisLesoesProg = document.getElementById('analysis-lesoes-prog');
+        const analysisLesoesJust = document.getElementById('analysis-lesoes-just');
+        const analysisH2hProg = document.getElementById('analysis-h2h-prog');
+        const analysisH2hJust = document.getElementById('analysis-h2h-just');
+        const analysisConfrontoXgProg = document.getElementById('analysis-confronto-xg-prog');
+        const analysisConfrontoXgJust = document.getElementById('analysis-confronto-xg-just');
+        const analysisArbitroProg = document.getElementById('analysis-arbitro-prog');
+        const analysisArbitroJust = document.getElementById('analysis-arbitro-just');
+        const analysisClimaProg = document.getElementById('analysis-clima-prog');
+        // --- INÍCIO DA CORREÇÃO (Variável em falta) ---
+        const analysisClimaJust = document.getElementById('analysis-clima-just');
+        // --- FIM DA CORREÇÃO ---
+        const analysisConclusaoConfianca = document.getElementById('analysis-conclusao-confianca');
+        
+        // NOVO: Gráficos
+        const analysisFormaGraphic = document.getElementById('analysis-forma-graphic');
+        const analysisH2hGraphic = document.getElementById('analysis-h2h-graphic');
+
+
+        // --- Variáveis Globais de Data ---
+        let today, todayDateString, season, dayOfWeek;
+        const LEAGUE_FILTER_KEY = 'afonsao_league_filters_v1';
+
+        // --- Funções Auxiliares ---
+        
+        function pause(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function setupDateGlobals() {
+            today = new Date(); 
+            const options = { timeZone: 'Europe/Lisbon', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            const formatter = new Intl.DateTimeFormat('pt-PT', options);
+            const parts = formatter.formatToParts(today).reduce((acc, part) => {
+                acc[part.type] = part.value;
+                return acc;
+            }, {});
+
+            todayDateString = `${parts.day} de ${parts.month} de ${parts.year}`;
+            dayOfWeek = parts.weekday;
+
+            const year = today.getFullYear();
+            const month = today.getMonth() + 1;
+            if (month >= 7) {
+                season = `${year}/${year + 1}`;
+            } else {
+                season = `${year - 1}/${year}`;
+            }
+        }
+
+        function parseJsonFromResponse(text) {
+            console.log("A tentar extrair JSON da resposta:", text);
+            // CORREÇÃO: Escapar os ` (backticks) para o parser do Canvas
+            const match = text.match(/\`\`\`json\s*([\s\S]*?)\s*\`\`\`/);
+            if (!match || !match[1]) {
+                console.warn("Não foi encontrado bloco JSON (\`\`\`json ... \`\`\`). A tentar parse do texto completo...");
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    console.warn(`Falha ao fazer parse do texto completo. A IA respondeu com texto em vez de JSON. Resposta: "${text}"`);
+                    return null;
+                }
+            }
+            try {
+                return JSON.parse(match[1]);
+            } catch (error) {
+                console.error("Erro ao fazer parse do JSON encontrado no bloco:", error);
+                console.error("JSON Malformado:", match[1]);
+                return null;
+            }
+        }
+
+        async function fetchWithRetry(payload, maxRetries = 3) {
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(API_URL + API_KEY, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    // Lida com respostas de erro da API (ex: rate limit) que vêm com status 200
+                    if (!data) {
+                        throw new Error("A API 'fetchWithRetry' devolveu uma resposta nula.");
+                    }
+                    if (data.error) {
+                        console.error(`A API da Gemini devolveu um erro:`, data.error);
+                        throw new Error(`Erro da API: ${data.error.message || 'Erro desconhecido'}`);
+                    }
+                    if (!data.candidates) {
+                         console.error(`Resposta da API mal formatada, sem 'candidates':`, JSON.stringify(data));
+                        throw new Error("Resposta da API inválida ou vazia (sem 'candidates').");
+                    }
+                    
+                    // --- INÍCIO DA CORREÇÃO (para o erro de "candidates.content" vazio) ---
+                    // Se 'candidates' não existir, ou 'content' não existir, ou 'parts' não existir
+                    if (!data.candidates[0].content || !data.candidates[0].content.parts || !data.candidates[0].content.parts[0].text) {
+                        console.warn(`Resposta da API sem conteúdo de texto. (Provavelmente não há jogos ou falha de API).`, JSON.stringify(data));
+                        // NÃO LANÇA ERRO. Trata como "não há jogos".
+                        return { noContent: true, data }; // Devolve um objeto especial
+                    }
+                    // --- FIM DA CORREÇÃO ---
+
+                    return data;
+
+                } catch (error) {
+                    console.warn(`Tentativa ${attempt + 1} falhou: ${error.message}.`);
+                    if (attempt === maxRetries - 1) {
+                        throw new Error(`Falha ao contactar a API após ${maxRetries} tentativas. Último erro: ${error.message}`);
+                    }
+                    const delay = Math.pow(2, attempt) * 1000 + (Math.random() * 1000); 
+                    console.warn(`A tentar de novo em ${Math.round(delay / 1000)}s...`);
+                    await pause(delay);
+                }
+            }
+            throw new Error("Lógica de 'fetchWithRetry' falhou inesperadamente.");
+        }
+
+
+        // --- Lógica das Abas (Tabs) ---
+        function setupTabs() {
+            function resetTabs() {
+                tabContentAuto.classList.add('hidden');
+                tabContentManual.classList.add('hidden');
+                tabBtnAuto.classList.remove('active');
+                tabBtnManual.classList.remove('active');
+                
+                // NOVO: Esconde o filtro se a aba manual for selecionada
+                leagueFilterContainer.parentElement.classList.add('hidden'); 
+            }
+
+            function showTab(tabName) {
+                resetTabs();
+                if (tabName === 'auto') {
+                    tabContentAuto.classList.remove('hidden');
+                    tabBtnAuto.classList.add('active');
+                    leagueFilterContainer.parentElement.classList.remove('hidden'); // Mostra os controlos de filtro
+                } else if (tabName === 'manual') {
+                    tabContentManual.classList.remove('hidden');
+                    tabBtnManual.classList.add('active');
+                }
+            }
+            
+            tabBtnAuto.addEventListener('click', () => showTab('auto'));
+            tabBtnManual.addEventListener('click', () => showTab('manual'));
+
+            showTab('auto');
+        }
+
+        // --- Lógica da Aba Automática (Carregar Jogos) ---
+
+        // =======================================================================
+        // ARQUITETURA: 1-por-1 (Sequencial) com FILTROS
+        // =======================================================================
+
+        /**
+         * NOVO: Lista de ligas com grupos para o filtro
+         */
+        const allLeaguesToFetch = [
+            // Principais
+            { name: "Premier League (Inglaterra)", group: "col1" },
+            { name: "La Liga EA Sports (Espanha)", group: "col1" },
+            { name: "Serie A (Itália)", group: "col1" },
+            { name: "Bundesliga (Alemanha)", group: "col1" },
+            { name: "Ligue 1 (França)", group: "col1" },
+            { name: "Liga Portugal Betclic", group: "col1" },
+            { name: "Eredivisie (Holanda)", group: "col1" },
+            
+            // Secundárias
+            { name: "EFL Championship (Inglaterra 2)", group: "col2" },
+            { name: "La Liga 2 (Espanha 2)", group: "col2" },
+            { name: "Serie B (Itália 2)", group: "col2" },
+            { name: "2. Bundesliga (Alemanha 2)", group: "col2" },
+            { name: "Ligue 2 (França 2)", group: "col2" },
+            { name: "Liga Portugal 2", group: "col2" },
+            
+            // UEFA & Américas
+            { name: "UEFA Champions League", group: "col3" },
+            { name: "UEFA Europa League", group: "col3" },
+            { name: "Brasileirão Série A (Brasil)", group: "col3" },
+            { name: "Primera División (Argentina)", group: "col3" }
+        ];
+        
+        /**
+         * NOVO: Carrega os filtros guardados do localStorage.
+         * Por defeito, todas as ligas estão ativas.
+         */
+        function loadFilters() {
+            try {
+                const savedFilters = localStorage.getItem(LEAGUE_FILTER_KEY);
+                if (savedFilters) {
+                    return JSON.parse(savedFilters);
+                }
+            } catch (e) {
+                console.error("Erro ao ler filtros do localStorage:", e);
+            }
+            
+            // Estado por defeito: todas ligadas
+            const defaultFilters = {};
+            allLeaguesToFetch.forEach(league => {
+                defaultFilters[league.name] = true;
+            });
+            return defaultFilters;
+        }
+
+        /**
+         * NOVO: Guarda os filtros selecionados no localStorage.
+         */
+        function saveFilters() {
+            const newFilters = {};
+            allLeaguesToFetch.forEach(league => {
+                const checkbox = document.getElementById(`filter-${league.name.replace(/[^a-zA-Z0-9]/g, '-')}`);
+                if (checkbox) {
+                    newFilters[league.name] = checkbox.checked;
+                }
+            });
+            
+            try {
+                localStorage.setItem(LEAGUE_FILTER_KEY, JSON.stringify(newFilters));
+                console.log("Filtros guardados.");
+            } catch (e) {
+                console.error("Erro ao guardar filtros no localStorage:", e);
+            }
+            
+            // Esconde o menu e recarrega os jogos
+            leagueFilterContainer.classList.add('hidden');
+            loadDailyFixtures(); // Recarrega os jogos com os novos filtros
+        }
+
+        /**
+         * NOVO: Inicia e renderiza os controlos de filtro (checkboxes).
+         */
+        function setupFilters() {
+            const activeFilters = loadFilters();
+            
+            filterCol1.innerHTML = '<h4>Principais</h4>';
+            filterCol2.innerHTML = '<h4>Secundárias</h4>';
+            filterCol3.innerHTML = '<h4>UEFA & Américas</h4>';
+
+            allLeaguesToFetch.forEach(league => {
+                const isChecked = activeFilters[league.name];
+                const leagueId = `filter-${league.name.replace(/[^a-zA-Z0-9]/g, '-')}`;
+                
+                const checkboxHtml = `
+                    <label for="${leagueId}">
+                        <input type="checkbox" id="${leagueId}" name="${leagueId}" ${isChecked ? 'checked' : ''}>
+                        ${league.name}
+                    </label>
+                `;
+                
+                if (league.group === 'col1') {
+                    filterCol1.innerHTML += checkboxHtml;
+                } else if (league.group === 'col2') {
+                    filterCol2.innerHTML += checkboxHtml;
+                } else {
+                    filterCol3.innerHTML += checkboxHtml;
+                }
+            });
+            
+            // Ligar eventos dos botões de filtro
+            btnFilterToggle.addEventListener('click', () => {
+                leagueFilterContainer.classList.toggle('hidden');
+            });
+            
+            btnSaveFilters.addEventListener('click', saveFilters);
+        }
+
+        /**
+         * Inicia o carregamento de todas as ligas (MODIFICADO PARA USAR FILTROS).
+         */
+        async function loadDailyFixtures() {
+            console.log(`A iniciar carregamento de jogos para ${todayDateString}...`);
+            fixturesLoader.classList.remove('hidden');
+            fixturesList.innerHTML = '';
+            fixturesList.classList.add('hidden');
+            fixturesError.classList.add('hidden');
+            fixturesError.innerHTML = '';
+
+            // NOVO: Carrega os filtros ativos
+            const activeFilters = loadFilters();
+            const leaguesToRun = allLeaguesToFetch.filter(league => activeFilters[league.name]);
+            
+            if (leaguesToRun.length === 0) {
+                 fixturesLoaderStatus.textContent = "Nenhuma liga selecionada. Clique em 'Filtrar Ligas' para ativar.";
+                 return;
+            }
+
+            let hasAnyGames = false;
+            let hasErrors = false;
+
+            // Loop 1-por-1 (agora sobre a lista filtrada)
+            for (const [index, league] of leaguesToRun.entries()) {
+                const leagueName = league.name;
+                try {
+                    const progress = `(${index + 1}/${leaguesToRun.length})`;
+                    fixturesLoaderStatus.textContent = `${progress} A carregar: ${leagueName}...`;
+                    console.log(`A pedir liga ${progress}: ${leagueName}`);
+                    
+                    const leagueData = await fetchSingleLeague(leagueName);
+                    
+                    if (leagueData && leagueData.leagues && leagueData.leagues.length > 0) {
+                        hasAnyGames = true;
+                        renderLeagueGroup(leagueData);
+                    }
+                    
+                    console.log(`Pausa de 3s após ${leagueName}...`);
+                    await pause(3000); 
+
+                } catch (error) {
+                    console.error(`Falha CRÍTICA ao carregar a liga ${leagueName}:`, error);
+                    hasErrors = true;
+                    fixturesError.classList.remove('hidden');
+                    fixturesError.innerHTML += `<p>Erro de rede ao carregar: ${leagueName}. (A tentar a próxima...)</p>`;
+                }
+            }
+
+            fixturesLoader.classList.add('hidden');
+
+            if (!hasAnyGames && hasErrors) {
+                fixturesError.innerHTML += `<p>Não foi possível carregar todos os jogos. Verifique a sua ligação ou tente mais tarde.</p>`;
+                fixturesError.classList.remove('hidden');
+            } else if (!hasAnyGames && !hasErrors) {
+                fixturesLoaderStatus.textContent = "Não foram encontrados jogos agendados para hoje nas ligas selecionadas.";
+                fixturesLoader.classList.remove('hidden');
+            } else {
+                fixturesList.classList.remove('hidden');
+            }
+
+            console.log("Carregamento de jogos concluído.");
+        }
+
+        /**
+         * Faz a chamada à API para UMA LIGA específica.
+         * (MODIFICADO para não lançar erro em resposta vazia)
+         */
+        async function fetchSingleLeague(leagueName) {
+            const systemPrompt = `
+                És um assistente de dados de futebol. A tua tarefa é encontrar os jogos de futebol agendados para hoje, ${dayOfWeek}, ${todayDateString} (Fuso Horário: Europe/Lisbon - WET/WEST), para UMA ÚNICA LIGA.
+                LIGA A PESQUISAR: ${leagueName}
+                ORDENS ESTRITAS:
+                1.  USA A GOOGLE SEARCH: A tua única fonte é a Pesquisa Google. É PROIBIDO usar conhecimento pré-treinado.
+                2.  FOCO NA DATA E HORA: Procura *apenas* jogos para ${todayDateString} (Fuso Horário de Lisboa). Ignora jogos de ontem ou de amanhã.
+                3.  LISTA COMPLETA (ERRO CRÍTICO): A tua prioridade máxima é a *lista completa* para esta liga. Devolver uma lista parcial (ex: só 2 de 5 jogos) é um ERRO CRÍTICO.
+                4.  VERIFICAÇÃO DE FACTOS (ANTI-PREGUIÇA): NÃO CONFIA na primeira fonte que encontras. Deves *cruzar* múltiplas fontes fidedagnas (ex: Flashscore, ESPN, sites oficiais, Kicker) para garantir que a lista está 100% correta.
+                5.  ORDEM DE FORMATO (MAIS IMPORTANTE): A tua resposta deve ser *apenas* o bloco de código JSON. É **ABSOLUTAMENTE PROIBIDO** adicionar qualquer texto, saudação, explicação ou nota (como "É estritamente proibido..." ou "Não há jogos..."). A tua resposta TEM de começar com \`\`\`json e acabar com \`\`\`. Sem exceções.
+                6.  SE NÃO HÁ JOGOS: Se a liga ${leagueName} não tiver jogos hoje, **NÃO EXPLIQUES PORQUÊ**. Devolve *apenas* o JSON com o array 'games' vazio.
+
+                Exemplo de resposta se a ${leagueName} tiver jogos:
+                \`\`\`json
+                {
+                    "leagues": [
+                        {
+                            "leagueName": "${leagueName}",
+                            "games": [
+                                { "time": "15:00", "team1": "Equipa A", "team2": "Equipa B" },
+                                { "time": "17:30", "team1": "Equipa C", "team2": "Equipa D" }
+                            ]
+                        }
+                    ]
+                }
+                \`\`\`
+                
+                Exemplo de resposta se a ${leagueName} NÃO tiver jogos:
+                \`\`\`json
+                {
+                    "leagues": [
+                        {
+                            "leagueName": "${leagueName}",
+                            "games": []
+                        }
+                    ]
+                }
+                \`\`\`
+            `;
+            
+            const userQuery = `Encontra TODOS os jogos de hoje (${todayDateString}) *apenas* para a liga: ${leagueName}. Verifica os factos e não inventes jogos.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const response = await fetchWithRetry(payload);
+            
+            if (!response) {
+                throw new Error("A API 'fetchWithRetry' devolveu uma resposta nula.");
+            }
+            if (response.error) {
+                console.error(`A API da Gemini devolveu um erro para ${leagueName}:`, response.error);
+                throw new Error(`Erro da API: ${response.error.message || 'Erro desconhecido'}`);
+            }
+
+            // --- INÍCIO DA CORREÇÃO (para o erro de "candidates.content" vazio) ---
+            if (response.noContent) {
+                console.warn(`Resposta da API sem conteúdo de texto para ${leagueName}. (Provavelmente não há jogos ou falha de API).`, JSON.stringify(response.data));
+                renderWarningMessage(leagueName, "Resposta da API sem conteúdo de texto (provavelmente não há jogos).");
+                return { groupName: leagueName, leagues: [] };
+            }
+            // --- FIM DA CORREÇÃO ---
+
+            const responseText = response.candidates[0].content.parts[0].text;
+            const parsedData = parseJsonFromResponse(responseText);
+            
+            if (!parsedData || !parsedData.leagues) {
+                console.warn(`A IA não devolveu JSON válido para ${leagueName}. Provavelmente não há jogos. A continuar...`);
+                renderWarningMessage(leagueName, responseText);
+                return { groupName: leagueName, leagues: [] };
+            }
+            
+            return {
+                groupName: leagueName,
+                leagues: parsedData.leagues.filter(league => league.games && league.games.length > 0) 
+            };
+        }
+
+        /**
+         * Renderiza (desenha) um grupo de ligas no HTML.
+         */
+        function renderLeagueGroup(groupData) {
+            if (!groupData || !groupData.leagues || !groupData.leagues.length === 0) {
+                return;
+            }
+
+            let groupHtml = `<div class="league-group"><h2>${groupData.groupName}</h2><div class="game-card-list">`;
+            
+            for (const league of groupData.leagues) {
+                if (league.games && league.games.length > 0) {
+                    for (const game of league.games) {
+                        groupHtml += `
+                            <div class="game-card">
+                                <div>
+                                    <div class="teams">${game.team1} vs ${game.team2}</div>
+                                    <div class="time">${game.time}</div>
+                                </div>
+                                <button class="btn-analyze" 
+                                        data-team1="${game.team1}" 
+                                        data-team2="${game.team2}">
+                                    Analisar
+                                </button>
+                            </div>
+                        `;
+                    }
+                }
+            }
+            
+            groupHtml += `</div></div>`;
+            fixturesList.innerHTML += groupHtml;
+        }
+
+        /**
+         * Renderiza uma mensagem de aviso (amarela) por baixo de um grupo que falhou o parse.
+         */
+        function renderWarningMessage(leagueName, responseText) {
+            let groupHtml = `<div class="league-group"><h2>${leagueName}</h2>`;
+            groupHtml += `<div class="warning-text">
+                <strong>Aviso:</strong> A IA não devolveu jogos para esta liga (provavelmente não há jogos hoje).<br>
+                <small>Resposta: "${responseText.substring(0, 50)}..."</small>
+            </div>`;
+            groupHtml += `</div>`;
+            fixturesList.innerHTML += groupHtml;
+        }
+
+
+        // --- Lógica de Análise (Manual e Automática) ---
+
+        /**
+         * Inicia a análise de um jogo (chamado pelos botões).
+         */
+        function startAnalysis(team1, team2) {
+            if (!team1 || !team2) {
+                console.error("Tentativa de análise sem equipas.");
+                return;
+            }
+
+            console.log(`A iniciar análise para: ${team1} vs ${team2}`);
+            
+            modal.style.display = 'flex';
+            modalTitle.textContent = `${team1} vs ${team2}`;
+            modalSubtitle.textContent = `Análise para ${todayDateString}`;
+            
+            // Resetar o modal para o estado de "loading"
+            modalLoading.classList.remove('hidden');
+            modalError.classList.add('hidden');
+            modalAnalysisContent.classList.add('hidden');
+            modalSources.classList.add('hidden');
+            modalSourcesList.innerHTML = '';
+            
+            // Resetar campos de texto (TODOS os 13)
+            const fieldsToReset = [
+                analysisResultadoProg, analysisResultadoJust,
+                analysisGolosProg, analysisGolosJust,
+                analysisGolosParteProg, analysisGolosParteJust,
+                analysisRematesProg, analysisRematesJust,
+                analysisCantosProg, analysisCantosJust,
+                analysisConclusaoProg, analysisConclusaoJust,
+                analysisXgProg, analysisXgJust, 
+                analysisFormaProg, analysisFormaJust,
+                analysisLesoesProg, analysisLesoesJust, 
+                analysisH2hProg, analysisH2hJust,
+                analysisConfrontoXgProg, analysisConfrontoXgJust,
+                analysisArbitroProg, analysisArbitroJust,
+                analysisClimaProg, analysisClimaJust
+            ];
+            
+            for (let i = 0; i < fieldsToReset.length; i += 2) {
+                if (fieldsToReset[i]) fieldsToReset[i].textContent = "A calcular...";
+                if (fieldsToReset[i+1]) fieldsToReset[i+1].textContent = "A analisar dados...";
+            }
+            // NOVO: Resetar gráficos
+            analysisFormaGraphic.innerHTML = '';
+            analysisH2hGraphic.innerHTML = '';
+
+            analysisConclusaoConfianca.textContent = '';
+            analysisConclusaoConfianca.className = 'confianca-level';
+
+            // Chamar a API
+            fetchTeamAnalysis(team1, team2)
+                .then(data => {
+                    if (data && data.analysis && data.sources) {
+                        renderAnalysis(data.analysis);
+                        renderSources(data.sources);
+                        
+                        modalLoading.classList.add('hidden');
+                        modalAnalysisContent.classList.remove('hidden');
+                        if (data.sources.length > 0) {
+                            modalSources.classList.remove('hidden');
+                        }
+                    } else {
+                        throw new Error("A resposta da IA não continha análise ou fontes.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Erro ao buscar análise:", error);
+                    modalLoading.classList.add('hidden');
+                    modalError.textContent = `Erro ao gerar análise: ${error.message}. Tente novamente.`;
+                    modalError.classList.remove('hidden');
+                });
+        }
+
+        /**
+         * Faz a chamada à API para a análise de um jogo específico.
+         * (MODIFICADO para pedir dados de gráficos)
+         */
+        async function fetchTeamAnalysis(team1, team2) {
+            
+            // ORDENS ESTRITAS ATUALIZADAS (PARA GRÁFICOS)
+            const systemPrompt = `
+                És um analista de dados de futebol de elite. A tua tarefa é fornecer um prognóstico detalhado, focado 100% em ESTATÍSTICAS RECENTES.
+
+                ORDENS ESTRITAS (MUITO IMPORTANTE):
+                1.  USA A GOOGLE SEARCH: A tua única fonte de informação deve ser a Pesquisa Google. É PROIBIDO USAR O TEU CONHECIMENTO PRÉ-TREINADO.
+                2.  FOCA-TE EM DADOS RECENTES: Analisa apenas o desempenho desta época (${season}) e dos últimos 5-10 jogos. Ignora "moral" ou notícias antigas.
+                3.  VERIFICA OS PLANTÉIS (ROSTERS) ATUAIS: Este é o erro mais grave. Jogadores mudam de clube. Verifica sempre os plantéis da época ${season}. (Ex: Darwin Nunez já NÃO joga no Benfica desde 2022).
+                4.  VERIFICAÇÃO DE FACTOS É CRUCIAL: A tua reputação depende disto. Mencionar um jogador errado, um treinador errado, ou uma estatística de uma época passada (que não a ${season}) é um erro grave. Deves usar a Pesquisa Google para *verificar duas vezes* (double-check) cada facto que apresentas.
+                5.  ERROS INACEITÁVEIS (EXEMPLO REAL 1): Fornecer estatísticas falsas é um erro grave que destrói a confiança. Um utilizador reportou que a IA disse "Richarlison tem 10 golos" quando ele na realidade tinha 3. ISTO É INACEITÁVEL.
+                6.  ORDEM DE FORMATO (MAIS IMPORTANTE): A tua resposta deve ser *apenas* o bloco de código JSON. É **ABSOLUTAMENTE PROIBIDO** adicionar qualquer texto, saudação, explicação ou nota fora do bloco JSON. A tua resposta TEM de começar com \`\`\`json e acabar com \`\`\`. Sem exceções.
+                7.  PROCURA MÉTRICAS AVANÇADAS: Deves procurar ativamente por estatísticas avançadas como 'xG' (Expected Goals), 'xGA' (Expected Goals Against) e 'Posse de Bola'. Estas métricas são vitais. Procura-as em fontes como FotMob, Understat, The Analyst, ou Sofascore.
+                8.  VERIFICAÇÃO DE NÚMEROS (EXEMPLO REAL 2): Um utilizador reportou que a IA disse "Luís Esteves tem 9 golos" quando na realidade tinha 3. Este é outro ERRO INACEITÁVEL. A tua credibilidade é zero. Deves *verificar duas vezes* (double-check) cada estatística numérica (golos, assistências, xG) usando a Pesquisa Google. É melhor dizer "N/A" ou "dados não encontrados" do que inventar um número.
+                9.  PROCURA CONTEXTO QUALITATIVO: Deves procurar ativamente por notícias de 'lesões', 'suspensões', 'histórico de confrontos (H2H)' e 'notícias de treinadores' (ex: novo treinador, treinador despedido, moral da equipa).
+                10. PROCURA O CONFRONTO XG: Deves comparar o 'xG' (Ataque) da equipa da casa contra o 'xGA' (Defesa) da equipa visitante, e vice-versa. Isto é uma análise de confronto direto.
+                11. NÍVEL DE CONFIANÇA: Para a 'conclusaoFinal', deves *sempre* adicionar um 'confianca' ('Alta', 'Média', 'Baixa') com base na força das estatísticas que encontraste.
+                12. VERIFICAÇÃO DE ÁRBITRO (TOLERÂNCIA ZERO): Este é um ponto de falha comum. ÉS PROIBIDO de usar o árbitro de um jogo H2H passado. Deves procurar *especificamente* a "nomeação do árbitro" (referee appointment) para o jogo de ${todayDateString}. Se a tua fonte não for 100% oficial (site da liga, UEFA) ou 100% fidedigna (Flashscore, Sofascore) E se não confirmar a data do jogo, deves responder "N/A" para o árbitro. É MELHOR NÃO TER ÁRBITRO DO QUE TER O ÁRBITRO ERRADO.
+                13. PROCURA O CLIMA: Procura a previsão do tempo (Temperatura, Probabilidade de Chuva, Vento) para a cidade da equipa da casa (${team1}) para a hora do jogo de hoje.
+                14. PROIBIÇÃO DE 'N/A' EM DADOS-CHAVE: "N/A" para 'analiseXG', 'analiseConfrontoXG' e 'rematesBaliza' é INACEITÁVEL. Estes dados existem. Deves *procurar ativamente* por "xG ${team1} ${season}" ou "média remates ${team2} ${season}" em fontes estatísticas (FotMob, Sofascore, Understat) até encontrares. Não desistas.
+                15. NOVO - DADOS PARA GRÁFICOS: Para 'analiseForma' e 'analiseH2H', deves *também* fornecer os dados estruturados para os gráficos.
+
+                Responde *apenas* com um bloco de código JSON (\`\`\`json ... \`\`\`).
+                O JSON deve ser um objeto com as seguintes chaves (TODAS obrigatórias):
+                - "prognosticoResultado": { "prog": "string", "just": "string" }
+                - "analiseGolos": { "prog": "string", "just": "string" }
+                - "analiseCantosRemates": { "prog": "string", "just": "string" }
+                - "golosPorParte": { "prog": "string", "just": "string" } 
+                - "rematesBaliza": { "prog": "string", "just": "string" }
+                - "analiseXG": { "prog": "string", "just": "string" }
+                - "analiseForma": { 
+                    "prog": "string", 
+                    "just": "string", 
+                    "formaTeam1": ["V", "E", "D", "V", "V"], 
+                    "formaTeam2": ["D", "E", "E", "V", "D"]
+                  }
+                - "analiseLesoes": { "prog": "string", "just": "string" }
+                - "analiseH2H": { 
+                    "prog": "string", 
+                    "just": "string",
+                    "h2hStats": { "team1Wins": 3, "draws": 1, "team2Wins": 2 }
+                  }
+                - "analiseConfrontoXG": { "prog": "string", "just": "string" }
+                - "analiseArbitro": { "prog": "string", "just": "string" }
+                - "analiseClima": { "prog": "string", "just": "string" }
+                - "conclusaoFinal": { "prog": "string", "just": "string", "confianca": "string" }
+            `;
+
+            const userQuery = `
+                Analisa o jogo de hoje (${dayOfWeek}, ${todayDateString}) entre ${team1} (casa) e ${team2} (visitante), usando apenas dados da época ${season}.
+                
+                (ORDEM: VERIFICA OS FACTOS! NÃO ALUCINES ESTATÍSTICAS! USA A GOOGLE SEARCH PARA CADA NÚMERO!)
+                
+                Fornece as seguintes 13 análises (baseadas em estatísticas desta época, xG, forma recente, lesões de hoje):
+                1. Prognóstico do Resultado (Ex: Vitória ${team1}, Empate, etc.)
+                2. Análise de Golos (Ex: Mais 2.5 Golos, Menos 2.5 Golos)
+                3. Análise de Golos por Parte (Ex: Mais golos na 2ª parte, ${team1} marca na 1ª parte)
+                4. Análise de Remates à Baliza (Ex: ${team1} mais de 4.5 remates à baliza, ${team2} menos de 3.5)
+                5. Análise de Cantos e Remates Totais (Ex: Mais 9.5 cantos, ${team1} mais remates)
+                6. Métricas xG (Geral): Qual a média de xG e xGA de cada equipa? (OBRIGATÓRIO, NÃO USAR 'N/A')
+                7. Forma Recente & Posse: Qual a forma (últimos 5 jogos), média de posse de bola? (FORNECE OS DADOS DA FORMA: ["V", "E", "D", "V", "V"])
+                8. Lesões e Suspensões: Quais são os jogadores importantes (comprovados) que estão de fora?
+                9. H2H & Contexto: Qual é o histórico recente (H2H) e notícias de treinadores? (FORNECE OS DADOS H2H: { "team1Wins": 2, "draws": 1, "team2Wins": 2 })
+                10. Confronto xG: Compara o xG (Ataque) de ${team1} contra o xGA (Defesa) de ${team2}. (OBRIGATÓRIO)
+                11. Árbitro: Quem é o árbitro nomeado para HOJE (${todayDateString}) e qual a sua média de cartões/faltas? (Se não encontrares, diz "N/A")
+                12. Clima: Qual a previsão de tempo (Temperatura, Chuva) para ${team1} hoje?
+                13. Conclusão Final: Qual é a aposta MAIS PROVÁVEL e qual o teu Nível de Confiança ('Alta', 'Média', 'Baixa')?
+            `;
+            
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const response = await fetchWithRetry(payload, 2);
+            
+            if (!response) {
+                throw new Error("A API 'fetchWithRetry' devolveu uma resposta nula.");
+            }
+            if (response.error) {
+                console.error(`A API da Gemini devolveu um erro para ${team1} vs ${team2}:`, response.error);
+                throw new Error(`Erro da API: ${response.error.message || 'Erro desconhecido'}`);
+            }
+
+            // --- INÍCIO DA CORREÇÃO (Análise) ---
+            if (response.noContent) {
+                 console.warn(`Resposta da API de análise sem conteúdo de texto para ${team1} vs ${team2}.`, JSON.stringify(response.data));
+                throw new Error("A IA devolveu uma resposta de análise vazia.");
+            }
+            // --- FIM DA CORREÇÃO ---
+
+            // Extrair Fontes (Grounding Metadata)
+            let sources = [];
+            const metadata = response.candidates[0].groundingMetadata;
+            if (metadata && metadata.groundingAttributions) {
+                sources = metadata.groundingAttributions
+                    .map(attr => ({
+                        uri: attr.web?.uri,
+                        title: attr.web?.title,
+                    }))
+                    .filter(source => source.uri && source.title);
+            }
+
+            const responseText = response.candidates[0].content.parts[0].text;
+            const parsedData = parseJsonFromResponse(responseText);
+            
+            if (!parsedData) {
+                console.error(`A IA falhou a formatar a análise: ${responseText}`);
+                throw new Error("A IA devolveu dados de análise mal formatados.");
+            }
+
+            return {
+                analysis: parsedData,
+                sources: sources
+            };
+        }
+        
+        // --- NOVO: Funções de Renderização de Gráficos ---
+
+        /**
+         * Renderiza os 5 blocos de forma para cada equipa.
+         * @param {Array<string>} formaTeam1 - Array de resultados (Ex: ["V", "E", "D"])
+         * @param {Array<string>} formaTeam2 - Array de resultados
+         */
+        function renderFormGraphic(formaTeam1 = [], formaTeam2 = []) {
+            const renderRow = (label, forma) => {
+                let blocksHtml = forma.slice(0, 5).map(res => {
+                    const resLower = res.toLowerCase();
+                    if (resLower.startsWith('v')) return `<div class="form-block form-v">V</div>`;
+                    if (resLower.startsWith('e')) return `<div class="form-block form-e">E</div>`;
+                    if (resLower.startsWith('d')) return `<div class="form-block form-d">D</div>`;
+                    return `<div class="form-block" style="background: #555;">?</div>`;
+                }).join('');
+                
+                return `
+                    <div class="form-row">
+                        <span>${label}</span>
+                        ${blocksHtml}
+                    </div>
+                `;
+            };
+            
+            analysisFormaGraphic.innerHTML = `
+                ${renderRow("Casa:", formaTeam1)}
+                ${renderRow("Visit.:", formaTeam2)}
+            `;
+        }
+        
+        /**
+         * Renderiza a barra H2H (Head-to-Head).
+         * @param {object} h2hStats - Objeto (Ex: { team1Wins: 2, draws: 1, team2Wins: 2 })
+         * @param {string} team1Name - Nome da equipa da casa
+         * @param {string} team2Name - Nome da equipa visitante
+         */
+        function renderH2HGraphic(h2hStats, team1Name, team2Name) {
+            const { team1Wins = 0, draws = 0, team2Wins = 0 } = h2hStats;
+            const total = team1Wins + draws + team2Wins;
+            
+            if (total === 0) {
+                analysisH2hGraphic.innerHTML = `<p class="justificacao">Sem dados H2H recentes.</p>`;
+                return;
+            }
+            
+            const team1Perc = (team1Wins / total) * 100;
+            const drawPerc = (draws / total) * 100;
+            const team2Perc = (team2Wins / total) * 100;
+            
+            analysisH2hGraphic.innerHTML = `
+                <div class="h2h-bar">
+                    <div class="h2h-segment h2h-team1" style="width: ${team1Perc}%;" title="${team1Name} (${team1Wins} Vit.)"></div>
+                    <div class="h2h-segment h2h-draw" style="width: ${drawPerc}%;" title="Empates (${draws})"></div>
+                    <div class="h2h-segment h2h-team2" style="width: ${team2Perc}%;" title="${team2Name} (${team2Wins} Vit.)"></div>
+                </div>
+                <div class="h2h-legend">
+                    <div class="h2h-legend-item">
+                        <div class="h2h-legend-color h2h-team1"></div>
+                        <span>${team1Name} (${team1Wins})</span>
+                    </div>
+                    <div class="h2h-legend-item">
+                        <div class="h2h-legend-color h2h-draw"></div>
+                        <span>Empates (${draws})</span>
+                    </div>
+                    <div class="h2h-legend-item">
+                        <div class="h2h-legend-color h2h-team2"></div>
+                        <span>${team2Name} (${team2Wins})</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Preenche os cartões do modal com a análise.
+         * (MODIFICADO para chamar os gráficos)
+         */
+        function renderAnalysis(analysis) {
+            const setField = (progEl, justEl, data) => {
+                progEl.textContent = data?.prog || "N/A";
+                justEl.textContent = data?.just || "Sem justificação.";
+            };
+
+            setField(analysisResultadoProg, analysisResultadoJust, analysis.prognosticoResultado);
+            setField(analysisGolosProg, analysisGolosJust, analysis.analiseGolos);
+            setField(analysisGolosParteProg, analysisGolosParteJust, analysis.golosPorParte);
+            setField(analysisRematesProg, analysisRematesJust, analysis.rematesBaliza);
+            setField(analysisCantosProg, analysisCantosJust, analysis.analiseCantosRemates);
+            setField(analysisXgProg, analysisXgJust, analysis.analiseXG);
+            setField(analysisLesoesProg, analysisLesoesJust, analysis.analiseLesoes); 
+            setField(analysisConfrontoXgProg, analysisConfrontoXgJust, analysis.analiseConfrontoXG);
+            setField(analysisArbitroProg, analysisArbitroJust, analysis.analiseArbitro);
+            setField(analysisClimaProg, analysisClimaJust, analysis.analiseClima);
+
+            // Campos com Gráficos
+            setField(analysisFormaProg, analysisFormaJust, analysis.analiseForma);
+            setField(analysisH2hProg, analysisH2hJust, analysis.analiseH2H);
+            
+            // Renderizar Gráficos
+            if (analysis.analiseForma) {
+                renderFormGraphic(analysis.analiseForma.formaTeam1, analysis.analiseForma.formaTeam2);
+            }
+            if (analysis.analiseH2H && analysis.analiseH2H.h2hStats) {
+                const teams = modalTitle.textContent.split(' vs ');
+                renderH2HGraphic(analysis.analiseH2H.h2hStats, teams[0] || 'Casa', teams[1] || 'Visitante');
+            }
+
+            // Lógica para a Conclusão Final e Nível de Confiança
+            if (analysis.conclusaoFinal) {
+                analysisConclusaoProg.textContent = analysis.conclusaoFinal.prog || "N/A";
+                analysisConclusaoJust.textContent = analysis.conclusaoFinal.just || "Sem justificação.";
+                
+                const confianca = (analysis.conclusaoFinal.confianca || 'Média').trim().toLowerCase();
+                analysisConclusaoConfianca.textContent = confianca.charAt(0).toUpperCase() + confianca.slice(1);
+                
+                analysisConclusaoConfianca.className = 'confianca-level';
+                if (confianca === 'alta') {
+                    analysisConclusaoConfianca.classList.add('confianca-alta');
+                } else if (confianca === 'baixa') {
+                    analysisConclusaoConfianca.classList.add('confianca-baixa');
+                } else {
+                    analysisConclusaoConfianca.classList.add('confianca-media');
+                }
+            } else {
+                analysisConclusaoProg.textContent = "N/A";
+                analysisConclusaoJust.textContent = "Sem justificação.";
+                analysisConclusaoConfianca.textContent = "N/A";
+                analysisConclusaoConfianca.className = 'confianca-level confianca-media';
+            }
+        }
+
+        /**
+         * Preenche a lista de fontes no modal.
+         */
+        function renderSources(sources) {
+            if (sources.length === 0) {
+                modalSourcesList.innerHTML = '<span>Nenhuma fonte pública encontrada.</span>';
+                return;
+            }
+            modalSourcesList.innerHTML = sources.map(source => 
+                `<div><a href="${source.uri}" target="_blank" rel="noopener noreferrer">${source.title}</a></div>`
+            ).join('');
+        }
+
+        // --- Ponto de Entrada (Inicialização) ---
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("Aplicação iniciada. Versão com Filtros e Gráficos.");
+
+            // 1. Configurar datas globais
+            setupDateGlobals();
+            
+            // 2. Configurar lógica das abas
+            setupTabs();
+            
+            // 3. NOVO: Configurar filtros
+            setupFilters();
+
+            // 4. Ligar eventos
+            
+            // Botão de análise manual
+            btnSubmitManual.addEventListener('click', () => {
+                const team1 = manualTeam1.value.trim();
+                const team2 = manualTeam2.value.trim();
+                startAnalysis(team1, team2);
+            });
+
+            // Ligar cliques nos botões de análise automática (delegação de eventos)
+            fixturesList.addEventListener('click', (event) => {
+                const targetButton = event.target.closest('.btn-analyze');
+                if (targetButton) {
+                    const team1 = targetButton.dataset.team1;
+                    const team2 = targetButton.dataset.team2;
+                    startAnalysis(team1, team2);
+                }
+            });
+
+            // 5. Iniciar o carregamento dos jogos do dia (agora usa os filtros)
+            loadDailyFixtures();
+        });
+
+    </script>
+</body>
+</html>
